@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { routes, siteConfig } from "@/config/site";
+import { routes } from "@/config/site";
+import { Logo } from "@/components/ui/logo";
 import { UserMenu } from "@/components/dashboard/user-menu";
 
 export default function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
@@ -8,8 +9,8 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
     <div className="flex min-h-full flex-1 flex-col">
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-          <Link href={routes.dashboard} className="font-semibold tracking-tight">
-            {siteConfig.name}
+          <Link href={routes.dashboard}>
+            <Logo />
           </Link>
           <Suspense fallback={<div className="h-10 w-28 animate-pulse rounded-md bg-muted" />}>
             <UserMenu />

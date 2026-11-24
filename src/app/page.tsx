@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { routes, siteConfig } from "@/config/site";
+import { Logo } from "@/components/ui/logo";
 
 export default function HomePage() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 px-4 py-24 text-center">
+      <Logo showName={false} className="scale-150" />
       <h1 className="max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">{siteConfig.name}</h1>
       <p className="max-w-xl text-lg text-muted-foreground">{siteConfig.description}</p>
       <div className="flex flex-wrap justify-center gap-3">

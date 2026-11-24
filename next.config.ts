@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   reactCompiler: true,
   poweredByHeader: false,
+  // Hide the floating Next.js dev badge (compile/runtime errors still show).
+  devIndicators: false,
   turbopack: {
     rules: {
       "*.css": {
