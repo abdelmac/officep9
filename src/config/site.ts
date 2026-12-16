@@ -19,10 +19,12 @@ export const routes = {
   authConfirm: "/auth/confirm",
   authError: "/auth/error",
   dashboard: "/dashboard",
+  settings: "/dashboard/settings",
+  onboarding: "/onboarding",
 } as const;
 
 /** Routes that require an authenticated user (prefix match). */
-export const protectedRoutePrefixes = [routes.dashboard, routes.resetPassword] as const;
+export const protectedRoutePrefixes = [routes.dashboard, routes.onboarding, routes.resetPassword] as const;
 
 /** Routes an authenticated user should be redirected away from. */
 export const guestOnlyRoutes = [routes.login, routes.signup, routes.forgotPassword] as const;

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { requireUser } from "@/lib/auth/dal";
+import { requireOnboardedProfile } from "@/lib/profile/dal";
 import { Alert } from "@/components/ui/alert";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -20,10 +20,12 @@ export default function DashboardPage(props: PageProps<"/dashboard">) {
 
 async function Welcome() {
   // Defense in depth: verified here even though the proxy also guards /dashboard.
-  const user = await requireUser();
+  const { user, profile } = await requireOnboardedProfile();
   return (
     <section className="rounded-xl border border-border bg-card p-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">
+        {profile.fullName ? `Welcome, ${profile.fullName}` : "Dashboard"}
+      </h1>
       <p className="mt-1 text-sm text-muted-foreground">
         You are signed in as <span className="font-medium text-foreground">{user.email}</span>.
       </p>

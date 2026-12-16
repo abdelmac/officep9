@@ -26,34 +26,34 @@ Flows marked **needs live test** are implemented but must be exercised against a
 - [x] Configure Supabase browser client
 - [x] Configure Supabase server client
 - [x] Implement secure session refresh using the current Supabase/Next.js SSR approach *(`src/proxy.ts` + `getClaims()`)*
-- [ ] Implement email/password signup *(implemented — needs live test)*
-- [ ] Implement login *(implemented — needs live test)*
-- [ ] Implement logout *(implemented — needs live test)*
-- [ ] Implement email confirmation callback *(`/auth/confirm`, token_hash + PKCE; invalid links verified → `/auth/error`; needs live test)*
-- [ ] Implement forgot-password flow *(implemented — needs live test)*
-- [ ] Implement reset-password flow *(implemented — needs live test)*
+- [x] Implement email/password signup *(live-tested 2026-12-01)*
+- [x] Implement login *(live-tested: unconfirmed email refused, wrong password refused)*
+- [x] Implement logout
+- [x] Implement email confirmation callback *(`/auth/confirm` token_hash path live-tested; reused link → `/auth/error`; PKCE `code` path from the real email not yet clicked)*
+- [x] Implement forgot-password flow
+- [x] Implement reset-password flow *(old password refused, new one works)*
 - [x] Protect dashboard routes *(proxy + `requireUser()` in DAL)*
 - [x] Redirect unauthenticated users to login *(preserves `?next=`)*
-- [ ] Redirect authenticated users appropriately *(proxy sends signed-in users from login/signup to dashboard — needs live test)*
+- [x] Redirect authenticated users appropriately
 - [x] Display authentication errors clearly *(mapped messages, field-level errors)*
 - [x] Add authentication loading states
 - [x] Validate authentication forms *(zod, server-side)*
-- [ ] Test authentication flows end to end *(manual test pending; automated tests in Phase 11)*
+- [x] Test authentication flows end to end *(Playwright run against real Supabase, 2026-12-01; not yet committed as automated tests — Phase 11)*
 
 ## PHASE 3 — USER PROFILES AND ONBOARDING
 
-- [ ] Create a `profiles` table linked to Supabase Auth users
-- [ ] Create database migrations
-- [ ] Configure Row Level Security policies
-- [ ] Automatically create profiles for new users
-- [ ] Create onboarding page
-- [ ] Collect basic user information
-- [ ] Implement profile editing
+- [x] Create a `profiles` table linked to Supabase Auth users *(migration applied 2026-11-29)*
+- [x] Create database migrations *(`supabase/migrations/`)*
+- [x] Configure Row Level Security policies *(own-row select/update + column grants; 20/20 live checks 2026-12-01)*
+- [x] Automatically create profiles for new users *(`on_auth_user_created` trigger + backfill)*
+- [x] Create onboarding page *(`/onboarding`, dashboard redirects there until done)*
+- [x] Collect basic user information *(full name)*
+- [x] Implement profile editing *(`/dashboard/settings`)*
 - [ ] Implement account settings
 - [ ] Implement avatar upload using Supabase Storage
-- [ ] Track onboarding completion
+- [x] Track onboarding completion *(`profiles.onboarded_at`)*
 - [ ] Add account deletion functionality
-- [ ] Test profile ownership and access restrictions
+- [x] Test profile ownership and access restrictions *(live script: cross-user read/update denied, id/created_at not writable, no insert/delete, anon denied)*
 
 ## PHASE 4 — DASHBOARD AND UI SYSTEM
 
@@ -141,7 +141,7 @@ Flows marked **needs live test** are implemented but must be exercised against a
 - [ ] Configure PostHog
 - [ ] Create reusable analytics event tracking
 - [ ] Track signup events
-- [ ] Track onboarding completion
+- [ ] Track onboarding completion *(`profiles.onboarded_at` — needs live test)*
 - [ ] Track important dashboard actions
 - [ ] Track subscription conversion
 - [ ] Implement cookie consent where legally required
@@ -209,7 +209,13 @@ Flows marked **needs live test** are implemented but must be exercised against a
 - No CSP yet — will be added once Stripe/PostHog script origins are known.
 - Supabase built-in SMTP is rate-limited; configure Resend SMTP before production.
 
+- **2026-11-25** — Milestone 2 started: `profiles` migration (RLS, column grants, signup trigger, backfill), profile DAL/actions, `/onboarding`, `/dashboard/settings`. Lint/typecheck/build ✅. `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local` is truncated (Supabase answers "Invalid API key"), so nothing has been tested live yet.
+
+- **2026-11-29** — Publishable key fixed (auth API answers 200). Profiles migration applied (anon gets `permission denied` as intended). Lint/typecheck/build ✅.
+
+- **2026-12-01** — `SUPABASE_SECRET_KEY` added. Live tests: RLS/trigger script 20/20; full browser flow (signup → confirm → onboarding → dashboard → settings → logout → login → forgot/reset) all pass. Fixed: `Date.now()` from supabase-js `getClaims()` broke runtime prerendering of `/dashboard` and `/onboarding` → `await connection()` in the server `createClient()`. Found: `service_role` has no grants on `public.profiles` (fine for now; needed for the admin panel — add a migration in Phase 6). Known dev-only noise: "Could not validate `instant`" on `/dashboard` when the onboarding redirect fires.
+
 ## Next up
 
-1. Live-test Milestone 1 against a real Supabase project and tick the Phase 2 items.
-2. **Milestone 2:** `profiles` table + migration + RLS + auto-create trigger (Phase 3), then onboarding.
+1. Click a real confirmation email once (PKCE `code` path); if it lands on `/auth/error`, add `http://localhost:3000/**` to Supabase redirect URLs.
+2. Finish Phase 3: account settings, avatar upload (Supabase Storage), account deletion, RLS ownership tests.

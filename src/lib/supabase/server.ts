@@ -1,15 +1,21 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { getPublicEnv } from "@/lib/env";
 
 /**
  * Supabase client for Server Components, Server Actions, and Route Handlers.
  * Create a new client per request — never share one across requests.
+ *
+ * `connection()` stops (runtime) prerendering here: supabase-js reads
+ * `Date.now()` to check JWT expiry, which Cache Components forbids while
+ * prerendering — even when cookies are available during a runtime prefetch.
  */
 export async function createClient() {
   const env = getPublicEnv();
   const cookieStore = await cookies();
+  await connection();
 
   return createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
     cookies: {

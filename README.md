@@ -38,6 +38,8 @@ npm run dev                  # http://localhost:3000
      `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`
 
    The default templates also work, but only when the link is opened in the same browser that started the flow (PKCE).
+6. **Database:** apply the migrations in `supabase/migrations/` in filename order — either paste each file into
+   **SQL Editor** and run it, or with the Supabase CLI: `npx supabase link --project-ref <ref>` then `npx supabase db push`.
 6. Supabase's built-in email service is heavily rate-limited and meant for testing only. Configure custom SMTP (e.g. Resend) before production.
 
 ## Architecture
